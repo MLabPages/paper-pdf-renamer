@@ -72,6 +72,23 @@ def test_layout_title_uses_prominent_heading_and_joins_wrapped_blocks():
     assert _layout_title([page]) == "Measuring customer experience in physical retail environments"
 
 
+def test_layout_title_ignores_drop_cap_merged_into_epigraph():
+    # JCR (Peck & Shu 2009): the body's drop cap "I" shares a block with the
+    # Star Trek epigraph and is larger than the real title.
+    page = {
+        "height": 792,
+        "blocks": [
+            {"type": 0, "bbox": (54, 90, 469, 142), "lines": [{"spans": [{"text": "The Effect of Mere Touch on Perceived Ownership", "size": 23.9}]}]},
+            {"type": 0, "bbox": (54, 164, 176, 193), "lines": [{"spans": [{"text": "JOANN PECK SUZANNE B. SHU *", "size": 13.9}]}]},
+            {"type": 0, "bbox": (54, 439, 207, 481), "lines": [
+                {"spans": [{"text": "(From Star Trek: First Contact )", "size": 9.0}]},
+                {"spans": [{"text": "I", "size": 29.9}]},
+            ]},
+        ],
+    }
+    assert _layout_title([page]) == "The Effect of Mere Touch on Perceived Ownership"
+
+
 def test_layout_title_ignores_large_article_in_press_watermark():
     page = {
         "height": 800,

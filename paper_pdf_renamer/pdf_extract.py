@@ -385,6 +385,20 @@ def _usable_embedded_author(value: str | None) -> str | None:
     return value
 
 
+def _text_sizes(spans: list[dict]) -> list[float]:
+    """Font sizes of a block's text, ignoring drop caps.
+
+    Journals often set the first letter of the body in a large font, and PDF
+    extraction can merge that drop cap into a nearby epigraph block. A one- or
+    two-character span must not make that block look like the article title.
+    """
+
+    sized = [(str(span.get("text") or "").strip(), float(span.get("size") or 0.0)) for span in spans]
+    sized = [(text, size) for text, size in sized if text]
+    body = [size for text, size in sized if len(text) > 2]
+    return body or [size for _, size in sized]
+
+
 def _layout_title(page_dicts: list[dict]) -> str | None:
     """Find a title from prominent first-page text blocks.
 
@@ -402,7 +416,7 @@ def _layout_title(page_dicts: list[dict]) -> str | None:
                 continue
             spans = [span for line in block.get("lines", []) for span in line.get("spans", [])]
             text = _clean(" ".join(str(span.get("text") or "") for span in spans))
-            sizes = [float(span.get("size") or 0.0) for span in spans if span.get("text")]
+            sizes = _text_sizes(spans)
             if not text or not sizes:
                 continue
             words = re.findall(r"[A-Za-zÀ-ÖØ-öø-ÿ一-龯ぁ-んァ-ン]+", text)
@@ -450,7 +464,7 @@ def _layout_title(page_dicts: list[dict]) -> str | None:
             continue
         spans = [span for line in block.get("lines", []) for span in line.get("spans", [])]
         text = _clean(" ".join(str(span.get("text") or "") for span in spans))
-        sizes = [float(span.get("size") or 0.0) for span in spans if span.get("text")]
+        sizes = _text_sizes(spans)
         if not text or not sizes:
             continue
         words = re.findall(r"[A-Za-zÀ-ÖØ-öø-ÿ一-龯ぁ-んァ-ン]+", text)
